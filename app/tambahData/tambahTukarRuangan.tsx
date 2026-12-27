@@ -67,64 +67,64 @@ export default function TambahTukarRuangan() {
       setLoading(true);
       // setConnectionError(false);
       
-      const state = await NetInfo.fetch();
-      if (!state.isConnected) {
-        setErrorType('connection');
-        setErrorMessage('Periksa koneksi internet Anda dan coba lagi.');
-        // setConnectionError(true);      
-        return;
-      }
+      // const state = await NetInfo.fetch();
+      // if (!state.isConnected) {
+      //   setErrorType('connection');
+      //   setErrorMessage('Periksa koneksi internet Anda dan coba lagi.');
+      //   // setConnectionError(true);      
+      //   return;
+      // }
       
       // for Developmetnt
-      // const response = await api.get(`get_dropdown_d_tukar_ruang.php?id_user=${userData.id_user}`);
-      // if (response.data) {
+      const response = await api.get(`get_dropdown_d_tukar_ruang.php?id_user=${userData.id_user}`);
+      if (response.data) {
 
-      //   const jadwalData = response.data.jadwal.map((jadwal: any) => ({
-      //     label: `${jadwal.ruangan} | ${jadwal.jenis_kegiatan} | ${ jadwal.tanggal ? new Date(jadwal.tanggal).toLocaleDateString('id-ID', {
-      //       weekday: 'long',
-      //       day: '2-digit',
-      //       month: '2-digit',
-      //       year: 'numeric'
-      //     }) : jadwal.hari}, ${jadwal.waktu_mulai} - ${jadwal.waktu_selesai} ${jadwal.kelas ? `| ${jadwal.kelas}` : ''} | ${jadwal.detail_kegiatan}`,
-      //     value: jadwal.id_jadwal,
-      //   }));
+        const jadwalData = response.data.jadwal.map((jadwal: any) => ({
+          label: `${jadwal.ruangan} | ${jadwal.jenis_kegiatan} | ${ jadwal.tanggal ? new Date(jadwal.tanggal).toLocaleDateString('id-ID', {
+            weekday: 'long',
+            day: '2-digit',
+            month: '2-digit',
+            year: 'numeric'
+          }) : jadwal.hari}, ${jadwal.waktu_mulai} - ${jadwal.waktu_selesai} ${jadwal.kelas ? `| ${jadwal.kelas}` : ''} | ${jadwal.detail_kegiatan}`,
+          value: jadwal.id_jadwal,
+        }));
 
-      //   const ruanganData = response.data.ruangan.map((ruangan: any) => ({
-      //     label: ruangan.nama_ruangan,
-      //     value: ruangan.id_ruangan,
-      //   }))
+        const ruanganData = response.data.ruangan.map((ruangan: any) => ({
+          label: ruangan.nama_ruangan,
+          value: ruangan.id_ruangan,
+        }))
         
-      //   setJadwalOptions(jadwalData)
-      //   setRuanganOptions(ruanganData);
-      // }
-
-      // For Porduction
-      const [jadwalResponse, ruanganResponse] = await Promise.all([
-        apiService.get(API_ENDPOINTS.JADWAL_RUTIN, userData.id_user),
-        apiService.get(API_ENDPOINTS.RUANGAN),
-      ]);
-
-      if(!jadwalResponse.data || !ruanganResponse.data) {
-        setErrorType('noData');
-        setErrorMessage('Terjadi kesalahan saat mengambil data dropdown.');
-        return;
+        setJadwalOptions(jadwalData)
+        setRuanganOptions(ruanganData);
       }
 
-      const jadwalData = jadwalResponse.data.modal_jadwal_rutin.map((jadwal: any) => ({
-        label: `Ruangan: ${jadwal.nama_ruangan} 
-Kegiatan & Waktu: ${capitalizeEachWord(jadwal.jenis_kegiatan)} | ${capitalizeFirstLetter(jadwal.hari)}, ${jadwal.waktu_mulai__format_Hi} - ${jadwal.waktu_selesai__format_Hi} 
-Kelas: ${jadwal.nama_kelas || '-'} 
-Detail Kegiatan: ${jadwal.detail_kegiatan}`,
-        value: jadwal.id_jadwal_rutin,
-      }));
+      // For Porduction
+//       const [jadwalResponse, ruanganResponse] = await Promise.all([
+//         apiService.get(API_ENDPOINTS.JADWAL_RUTIN, userData.id_user),
+//         apiService.get(API_ENDPOINTS.RUANGAN),
+//       ]);
 
-      const ruanganData = ruanganResponse.data.modal_ruangan.map((ruangan: any) => ({
-        label: ruangan.nama_ruangan,
-        value: ruangan.id_ruangan,
-      }))
+//       if(!jadwalResponse.data || !ruanganResponse.data) {
+//         setErrorType('noData');
+//         setErrorMessage('Terjadi kesalahan saat mengambil data dropdown.');
+//         return;
+//       }
+
+//       const jadwalData = jadwalResponse.data.modal_jadwal_rutin.map((jadwal: any) => ({
+//         label: `Ruangan: ${jadwal.nama_ruangan} 
+// Kegiatan & Waktu: ${capitalizeEachWord(jadwal.jenis_kegiatan)} | ${capitalizeFirstLetter(jadwal.hari)}, ${jadwal.waktu_mulai__format_Hi} - ${jadwal.waktu_selesai__format_Hi} 
+// Kelas: ${jadwal.nama_kelas || '-'} 
+// Detail Kegiatan: ${jadwal.detail_kegiatan}`,
+//         value: jadwal.id_jadwal_rutin,
+//       }));
+
+//       const ruanganData = ruanganResponse.data.modal_ruangan.map((ruangan: any) => ({
+//         label: ruangan.nama_ruangan,
+//         value: ruangan.id_ruangan,
+//       }))
       
-      setJadwalOptions(jadwalData)
-      setRuanganOptions(ruanganData);      
+//       setJadwalOptions(jadwalData)
+//       setRuanganOptions(ruanganData);      
     } catch (error) {
       if (!error.response) {
         // Tidak ada response = masalah koneksi
@@ -196,31 +196,31 @@ Detail Kegiatan: ${jadwal.detail_kegiatan}`,
       setErrorMessage('');
       setLoadingSubmit(true);
 
-      const state = await NetInfo.fetch();
-      if (!state.isConnected) {
-        setErrorType('connection');
-        setErrorMessage('Periksa koneksi internet Anda dan coba lagi.');
-        // setConnectionError(true);      
-        return;
-      }
+      // const state = await NetInfo.fetch();
+      // if (!state.isConnected) {
+      //   setErrorType('connection');
+      //   setErrorMessage('Periksa koneksi internet Anda dan coba lagi.');
+      //   // setConnectionError(true);      
+      //   return;
+      // }
       
       // For Development
-      // const response = await api.post('add_tukar_ruangan.php', tukarRuangData);
-      // if (response.data.success) {
-      //   Alert.alert('Berhasil', response.data.success);
-      //   router.replace('/guru/tukarRuangan');
-      // } else {
-      //   Alert.alert('Gagal', response.data.error || 'Gagal mengirim data');
-      // }
-
-      // For Porduction
-      const response = await apiService.postWithToken(API_ENDPOINTS.TUKAR_RUANGAN_ADD, formData);
-      if (response.success) {
-        Alert.alert('Berhasil', response.message);
+      const response = await api.post('add_tukar_ruangan.php', tukarRuangData);
+      if (response.data.success) {
+        Alert.alert('Berhasil', response.data.success);
         router.replace('/guru/tukarRuangan');
       } else {
-        Alert.alert('Gagal', response.message || 'Gagal mengirim data');
+        Alert.alert('Gagal', response.data.error || 'Gagal mengirim data');
       }
+
+      // For Porduction
+      // const response = await apiService.postWithToken(API_ENDPOINTS.TUKAR_RUANGAN_ADD, formData);
+      // if (response.success) {
+      //   Alert.alert('Berhasil', response.message);
+      //   router.replace('/guru/tukarRuangan');
+      // } else {
+      //   Alert.alert('Gagal', response.message || 'Gagal mengirim data');
+      // }
     } catch (error) {        
       Alert.alert('Gagal', 'Terjadi kesalahan saat mengirim data');
     } finally {

@@ -15,7 +15,7 @@ export default function DetailJadwalScreen () {
   const { id, type } = useLocalSearchParams();  
   const [scheduleData, setScheduleData] = useState(null);  
   const [userData, setUserData] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
   const [errorType, setErrorType] = useState<'connection' | 'validation' | 'server' | 'system' | 'noData' | null>(null);
   const [errorMessage, setErrorMessage] = useState('');
   const [connectionError, setConnectionError] = useState(false);
@@ -56,59 +56,59 @@ export default function DetailJadwalScreen () {
       setErrorMessage('');
       // setLoading(true);
       
-      const state = await NetInfo.fetch();
-      if (!state.isConnected) {
-        setErrorType('connection');
-        setErrorMessage('Periksa koneksi internet Anda dan coba lagi.');
-        // setConnectionError(true);      
-        return;
-      }
+      // const state = await NetInfo.fetch();
+      // if (!state.isConnected) {
+      //   setErrorType('connection');
+      //   setErrorMessage('Periksa koneksi internet Anda dan coba lagi.');
+      //   // setConnectionError(true);      
+      //   return;
+      // }
       
       // FOR DEVELOPMENT
-      // const response = await api.get(`get_schedule_detail.php?id=${id}`);
-      // if(response.data.error) {
-      //   // Alert.alert('Error', response.data.error);          
-      //   console.error(response.data.error);
-      // } else {
-      //   setScheduleData(response.data);          
-      // }
+      const response = await api.get(`get_schedule_detail.php?id=${id}`);
+      if(response.data.error) {
+        // Alert.alert('Error', response.data.error);          
+        console.error(response.data.error);
+      } else {
+        setScheduleData(response.data);          
+      }
       // END FOR DEVELOPMENT
 
       // FOR PRODUCTION
-      let endpoint;
-      switch(type) {
-        case 'rutin':
-          endpoint = API_ENDPOINTS.JADWAL_RUTIN_DETAIL;          
-          break;
-        case 'khusus': 
-          endpoint = API_ENDPOINTS.JADWAL_KHUSUS_DETAIL;    
-          break;
-        case 'booking':
-          endpoint = API_ENDPOINTS.BOOKING_DETAIL;    
-          break;
-      }
+      // let endpoint;
+      // switch(type) {
+      //   case 'rutin':
+      //     endpoint = API_ENDPOINTS.JADWAL_RUTIN_DETAIL;          
+      //     break;
+      //   case 'khusus': 
+      //     endpoint = API_ENDPOINTS.JADWAL_KHUSUS_DETAIL;    
+      //     break;
+      //   case 'booking':
+      //     endpoint = API_ENDPOINTS.BOOKING_DETAIL;    
+      //     break;
+      // }
 
-      const response = await apiService.get(endpoint, id);    
-      if(response.success) {
-        if(type === 'rutin' || type === 'khusus') {
-          setScheduleData(response.data.data_jadwal_rutin);          
-          if(response.data.data_jadwal_rutin.length === 0) {
-            setErrorType('noData');
-            setErrorMessage('Data tidak ditemukan');
-          }
-        } else {          
-          setScheduleData(response.data.data_booking);          
-          if(response.data.data_booking.length === 0) {
-            setErrorType('noData');
-            setErrorMessage('Data tidak ditemukan');
-          }
-        }        
-      } else {
-        // Alert.alert('Error', response.data.error);          
-        setErrorType('server');
-        setErrorMessage(response.message);
-        // console.error(response.message);
-      }
+      // const response = await apiService.get(endpoint, id);    
+      // if(response.success) {
+      //   if(type === 'rutin' || type === 'khusus') {
+      //     setScheduleData(response.data.data_jadwal_rutin);          
+      //     if(response.data.data_jadwal_rutin.length === 0) {
+      //       setErrorType('noData');
+      //       setErrorMessage('Data tidak ditemukan');
+      //     }
+      //   } else {          
+      //     setScheduleData(response.data.data_booking);          
+      //     if(response.data.data_booking.length === 0) {
+      //       setErrorType('noData');
+      //       setErrorMessage('Data tidak ditemukan');
+      //     }
+      //   }        
+      // } else {
+      //   // Alert.alert('Error', response.data.error);          
+      //   setErrorType('server');
+      //   setErrorMessage(response.message);
+      //   // console.error(response.message);
+      // }
       // END FOR PRODUCTION
     } catch (error) {     
 

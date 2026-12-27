@@ -5,6 +5,7 @@ import { useRouter } from 'expo-router';
 import { capitalizeEachWord } from '@/scripts/stringUtils';
 
 interface Schedule {
+  id_jadwal: number | string;
   id_jadwal_rutin?: number | string;
   id_jadwal_khusus?: number | string;
   id_booking?: number | string;
@@ -35,6 +36,7 @@ interface ScheduleListProps {
 }
 
 const getScheduleKey = (item: Schedule, index: number) => {
+  if (item.id_jadwal != null) return `jadwal-${item.id_jadwal}`;
   if (item.id_jadwal_rutin != null) return `rutin-${item.id_jadwal_rutin}`;
   if (item.id_jadwal_khusus != null) return `khusus-${item.id_jadwal_khusus}`;
   if (item.id_booking != null) return `booking-${item.id_booking}`;
@@ -88,6 +90,9 @@ const DetailCard = React.memo(({ item, onItemPress, isLastInDate }: DetailCardPr
           <Text style={styles.infoText}>{item.nama_guru}</Text>
         </View>
       </View>
+       <Text style={styles.responsibleText}>
+              ID Jadwal: {item.id_jadwal}
+            </Text>
       {/* {item.id_jadwal_rutin ? (
             <Text style={styles.responsibleText}>
               ID Jadwal Rutin: {item.id_jadwal_rutin}
@@ -156,7 +161,9 @@ export default function ScheduleList({ scheduleData, onRefresh }: ScheduleListPr
 
   const handleItemPress = useCallback((item: Schedule) => {
     let path = '/detailJadwal?';
-    if (item.id_jadwal_rutin) {
+    if (item.id_jadwal) {
+      path += `id=${item.id_jadwal}`;
+    } else if (item.id_jadwal_rutin) {
       path += `id=${item.id_jadwal_rutin}&type=rutin`;
     } else if (item.id_jadwal_khusus) {
       path += `id=${item.id_jadwal_khusus}&type=khusus`;

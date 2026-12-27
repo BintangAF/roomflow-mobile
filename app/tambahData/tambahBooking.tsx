@@ -75,45 +75,46 @@ export default function tambahBooking() {
       // setLoading(true);
       // setConnectionError(false);
 
-      const state = await NetInfo.fetch();
-      if (!state.isConnected) {
-        setErrorType('connection');
-        setErrorMessage('Periksa koneksi internet Anda dan coba lagi.');
-        // setConnectionError(true);      
-        return;
-      }
-      
-      // For Development
-      // const response = await api.get('get_dropdown_d_booking.php');
-      // if (response.data) {
-      //   setRuanganOptions(response.data.ruangan);          
-      //   setKelasOptions(response.data.kelas);
+      // const state = await NetInfo.fetch();
+      // if (!state.isConnected) {
+      //   setErrorType('connection');
+      //   setErrorMessage('Periksa koneksi internet Anda dan coba lagi.');
+      //   // setConnectionError(true);      
+      //   return;
       // }
       
-      // For Production
-      const [ruanganResponse, kelasResponse] = await Promise.all([               
-          apiService.get(API_ENDPOINTS.RUANGAN),
-          apiService.get(API_ENDPOINTS.KELAS),
-      ]);
-  
-      if(!ruanganResponse.data || !kelasResponse.data) {
-        setErrorType('server');
-        setErrorMessage('Terjadi kesalahan saat mengambil data dropdown.');
-        return;
+      // For Development
+      const response = await api.get('get_dropdown_d_booking.php');
+      if (response.data) {
+        setRuanganOptions(response.data.ruangan);          
+        setKelasOptions(response.data.kelas);
       }
       
-      const ruanganData = ruanganResponse.data.modal_ruangan.map((item: any) => ({
-        label: item.nama_ruangan,
-        value: item.id_ruangan,
-      }));
-      
-      const kelasData = kelasResponse.data.modal_kelas.map((item: any) => ({
-        label: item.nama_kelas,
-        value: item.id_kelas,
-      }));
+      // For Production
+      // const [ruanganResponse, kelasResponse] = await Promise.all([               
+      //     apiService.get(API_ENDPOINTS.RUANGAN),
+      //     apiService.get(API_ENDPOINTS.KELAS),
+      // ]);
   
-      setRuanganOptions(ruanganData);
-      setKelasOptions(kelasData);              
+      // if(!ruanganResponse.data || !kelasResponse.data) {
+      //   setErrorType('server');
+      //   setErrorMessage('Terjadi kesalahan saat mengambil data dropdown.');
+      //   return;
+      // }
+      
+      // const ruanganData = ruanganResponse.data.modal_ruangan.map((item: any) => ({
+      //   label: item.nama_ruangan,
+      //   value: item.id_ruangan,
+      // }));
+      
+      // const kelasData = kelasResponse.data.modal_kelas.map((item: any) => ({
+      //   label: item.nama_kelas,
+      //   value: item.id_kelas,
+      // }));
+  
+      // setRuanganOptions(ruanganData);
+      // setKelasOptions(kelasData);              
+      // END PRODUCTION
             
     } catch (error) {
      if (!error.response) {
@@ -191,7 +192,7 @@ export default function tambahBooking() {
   }
     
     const formData = {
-      form_name: 'tambah__booking',
+      form_name: 'tambah_booking',
       jenis_kegiatan: selectedJenisKegiatan,
       id_kelas: selectedJenisKegiatan === 'belajar mengajar' || selectedJenisKegiatan === 'ujian' || selectedJenisKegiatan === 'workshop' ? selectedKelas : null,
       id_ruangan: selectedRuangan,
@@ -204,7 +205,7 @@ export default function tambahBooking() {
         : null,      
       detail_kegiatan: detailKegiatan.trim(),
       alasan_request: alasanRequest.trim(),
-      // id_user: userData.id_user ?? null,
+      id_user: userData.id_user ?? null,
     }        
 
     // console.log(formData);    
@@ -214,33 +215,34 @@ export default function tambahBooking() {
       setErrorMessage('');
       setLoadingSubmit(true);
 
-      const state = await NetInfo.fetch();
-      if (!state.isConnected) {
-        setErrorType('connection');
-        setErrorMessage('Periksa koneksi internet Anda dan coba lagi.');
-        // setConnectionError(true);      
-        return;
-      }
+      // const state = await NetInfo.fetch();
+      // if (!state.isConnected) {
+      //   setErrorType('connection');
+      //   setErrorMessage('Periksa koneksi internet Anda dan coba lagi.');
+      //   // setConnectionError(true);      
+      //   return;
+      // }
             
       // For Development
-      // const response = await api.post('add_booking.php', bookingData);
-      // if (response.data.success) {
-      //   Alert.alert('Berhasil', response.data.success);
-      //   router.replace('/guru/booking');
-      // } else {
-      //   Alert.alert('Gagal', response.data.error || 'Gagal mengirim data');
-      // }
-
-      // For Production
-      const response = await apiService.postWithToken(API_ENDPOINTS.BOOKING_ADD, formData);      
-      if (response.success) {
-        Alert.alert('Berhasil', response.message);
+      const response = await api.post('add_booking.php', formData);
+      if (response.data.success) {
+        Alert.alert('Berhasil', response.data.success);
         router.replace('/guru/booking');
       } else {
-        Alert.alert('Gagal', response.message || 'Gagal mengirim data');
+        Alert.alert('Gagal', response.data.error || 'Gagal mengirim data');
       }
+
+      // For Production
+      // const response = await apiService.postWithToken(API_ENDPOINTS.BOOKING_ADD, formData);      
+      // if (response.success) {
+      //   Alert.alert('Berhasil', response.message);
+      //   router.replace('/guru/booking');
+      // } else {
+      //   Alert.alert('Gagal', response.message || 'Gagal mengirim data');
+      // }
     } catch (error) {
-      Alert.alert('Gagal', 'Terjadi kesalahan saat mengirim data');
+      // Alert.alert('Gagal', 'Terjadi kesalahan saat mengirim data');
+      Alert.alert('Gagal', error.message);
     } finally {
       setLoadingSubmit(false);
     }
