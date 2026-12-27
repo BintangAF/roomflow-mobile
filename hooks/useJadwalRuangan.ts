@@ -1,18 +1,45 @@
-import { API_ENDPOINTS } from "@/scripts/apiConfig";
-import { apiService, setAuthToken } from "@/scripts/apiService";
+import { setAuthToken } from "@/scripts/apiService";
 import api from "@/scripts/axiosConfig";
 import { BottomSheetModal } from "@gorhom/bottom-sheet";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useNavigation, router } from "expo-router";
 import { useState, useRef, useMemo, useEffect, useCallback } from "react";
-import { Alert } from "react-native";
-import NetInfo from "@react-native-community/netinfo";
+import { Alert, AppState } from "react-native";
+import { useIsFocused } from "@react-navigation/native";
 import { capitalizeEachWord } from "@/scripts/stringUtils";
+import { isAxiosError } from "axios";
+
+interface Schedule {
+  id_jadwal_rutin?: number | string;
+  id_jadwal_khusus?: number | string;
+  id_booking?: number | string;
+  id_kelas?: number | string;
+  nama_ruangan?: string | null;
+  nama_ruangan_diminta?: string | null;
+  nama_kelas?: string;
+  nama_guru: string;
+  tanggal: string;
+  hari?: string;
+  waktu_mulai_format_Hi: string;
+  waktu_selesai_format_Hi: string;
+  jenis_kegiatan: string;
+}
+
+interface ScheduleFilters {
+  tanggal: string | null;
+  waktuMulai: string | null;
+  waktuSelesai: string | null;
+  hari: string | null;
+  jenisKegiatan: string | null;
+  ruangan: string | null;
+  kelas: string | null;
+}
 
 export default function useJadwalRuangan() {
   const navigation = useNavigation();
+  const isFocused = useIsFocused();
   const [userData, setUserData] = useState(null);
-  const [scheduleData, setScheduleData] = useState([]);
+  const [scheduleData, setScheduleData] = useState<Schedule[]>([]);
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(true);
   const [connectionError, setConnectionError] = useState(false);
@@ -20,9 +47,8 @@ export default function useJadwalRuangan() {
   const [errorMessage, setErrorMessage] = useState('');
   
   // Filter & Search state  
-  const [filteredData, setFilteredData] = useState([]);
   const [searchQuery, setSearchQuery] = useState("");
-  const [filters, setFilters] = useState({
+  const [filters, setFilters] = useState<ScheduleFilters>({
     tanggal: "",
     waktuMulai: "",
     waktuSelesai: "",
@@ -46,6 +72,50 @@ export default function useJadwalRuangan() {
   const [showWaktuSelesaiPicker, setShowWaktuSelesaiPicker] = useState(false);
   const [isFilterSet, setIsFilterSet] = useState(false);
   const [isFilterOpen, setIsFilterOpen] = useState(false);
+  const filteredData = useMemo(() => {
+    let filtered = scheduleData;
+
+    if (searchQuery) {
+      const normalizedQuery = searchQuery.toLowerCase();
+      filtered = filtered.filter((item) =>
+        item.nama_guru?.toLowerCase().includes(normalizedQuery)
+      );
+    }
+
+    if (filters.tanggal) {
+      filtered = filtered.filter((item) => item.tanggal === filters.tanggal);
+    }
+
+    if (filters.hari) {
+      filtered = filtered.filter((item) => item.hari === filters.hari);
+    }
+
+    const waktuMulaiFilter = filters.waktuMulai;
+    if (waktuMulaiFilter) {
+      filtered = filtered.filter((item) => item.waktu_mulai_format_Hi >= waktuMulaiFilter);
+    }
+
+    const waktuSelesaiFilter = filters.waktuSelesai;
+    if (waktuSelesaiFilter) {
+      filtered = filtered.filter((item) => item.waktu_selesai_format_Hi <= waktuSelesaiFilter);
+    }
+
+    if (filters.jenisKegiatan) {
+      filtered = filtered.filter((item) => item.jenis_kegiatan === filters.jenisKegiatan);
+    }
+
+    if (filters.ruangan) {
+      filtered = filtered.filter(
+        (item) => item.nama_ruangan === filters.ruangan || item.nama_ruangan_diminta === filters.ruangan
+      );
+    }
+
+    if (filters.kelas) {
+      filtered = filtered.filter((item) => item.nama_kelas === filters.kelas);
+    }
+
+    return filtered;
+  }, [scheduleData, searchQuery, filters]);
 
   // Bottom Sheet state
   const bottomSheetModalRef = useRef<BottomSheetModal>(null);
@@ -90,7 +160,7 @@ export default function useJadwalRuangan() {
           throw new Error('Data user tidak ditemukan');
         }
       } catch (error) {
-        console.error('Error:', error.message);
+        console.error('Error:', error instanceof Error ? error.message : error);
         // Alert.alert('Error Auth: ', error.message);
         router.replace('/login');
       } 
@@ -119,14 +189,12 @@ export default function useJadwalRuangan() {
       // FOR DEVELOPMENT
       const response = await api.get('get_schedule.php');      
       setScheduleData(response.data);        
-      setFilteredData(response.data);        
       // END FOR DEVELOPMENT
     
       // FOR PRODUCTION
       // const response = await apiService.get(API_ENDPOINTS.JADWAL);
       // if(response.success) {
-      //   setScheduleData(response.data.modal_jadwal);        
-      //   setFilteredData(response.data.modal_jadwal);        
+      //   setScheduleData(response.data.modal_jadwal);
 
       //   if(response.data.modal_jadwal.length === 0) {
       //     setErrorType('noData');
@@ -139,9 +207,9 @@ export default function useJadwalRuangan() {
       //   // setError(response.message);
       // }
       // END FOR PRODUCTION
-    } catch (error) {      
+    } catch (error) {
     
-      if (!error.response) {
+      if (!isAxiosError(error) || !error.response) {
         // Tidak ada response = masalah koneksi
         // setConnectionError(true);        
         setErrorType('connection');
@@ -157,7 +225,7 @@ export default function useJadwalRuangan() {
         setErrorMessage('Terjadi kesalahan saat memuat data. Silakan coba lagi.');
       }
 
-      console.error(error.message);            
+      console.error(error instanceof Error ? error.message : error);
     } finally {
       setLoading(false);
     }
@@ -219,19 +287,17 @@ export default function useJadwalRuangan() {
     fetchDropdownFilterData();
   }, [userData, fetchData, fetchDropdownFilterData]);
   
-  // Add the new polling useEffect here
   useEffect(() => {
-    if(!userData) return; // Only start polling if user is authenticated
+    if (!userData || !isFocused) return;
     
-    // Set up polling every 30 seconds
     const interval = setInterval(() => {
-      fetchData();
-      fetchDropdownFilterData();
+      if (AppState.currentState === "active") {
+        fetchData();
+      }
     }, 300000);
 
-    // Cleanup on unmount
     return () => clearInterval(interval);
-  }, [userData, fetchData, fetchDropdownFilterData]);
+  }, [userData, isFocused, fetchData]);
      
   const handleRetry = () => {
     if (userData) {
@@ -243,67 +309,6 @@ export default function useJadwalRuangan() {
     }
   };
   
-  const applyFilters = useCallback(() => {
-    let filtered = [...scheduleData];
-  
-    // Filter berdasarkan searchQuery
-    if (searchQuery) {
-      filtered = filtered.filter((item) =>
-        ["nama_guru"].some((key) =>
-          item[key]?.toLowerCase().includes(searchQuery.toLowerCase())
-        )
-      );
-    }
-  
-    // Filter berdasarkan tanggal
-    if (filters.tanggal) {
-      filtered = filtered.filter((item) => item.tanggal === filters.tanggal);
-    }
-  
-    // Filter berdasarkan hari
-    if (filters.hari) {
-      filtered = filtered.filter((item) => item.hari === filters.hari);
-    }
-  
-    // Filter berdasarkan waktu mulai
-    if (filters.waktuMulai) {
-      filtered = filtered.filter((item) => item.waktu_mulai_format_Hi >= filters.waktuMulai);
-    }
-  
-    // Filter berdasarkan waktu selesai
-    if (filters.waktuSelesai) {
-      filtered = filtered.filter((item) => item.waktu_selesai_format_Hi <= filters.waktuSelesai);
-    }
-  
-    // Filter berdasarkan jenis kegiatan
-    if (filters.jenisKegiatan) {
-      filtered = filtered.filter(
-        (item) => item.jenis_kegiatan === filters.jenisKegiatan
-      );
-    }
-
-    // Filter berdasarkan ruangan
-    if (filters.ruangan) {
-      filtered = filtered.filter(
-        (item) => item.nama_ruangan === filters.ruangan || item.nama_ruangan_diminta === filters.ruangan
-      );
-    }
-
-    // Filter berdasarkan kelas
-    if (filters.kelas) {
-      filtered = filtered.filter(
-        (item) => item.nama_kelas === filters.kelas
-      );
-    }
-  
-    // Update filteredData
-    setFilteredData(filtered);
-  }, [scheduleData, searchQuery, filters]);
-  
-  useEffect(() => {
-    applyFilters();
-  }, [searchQuery, filters, applyFilters]);
-    
   const handleApplyFilter = () => {
 
     if((!tanggal && !selectedHari) && !waktuMulai && !waktuSelesai && !selectedJenisKegiatan && !selectedRuangan && !selectedKelas) {
@@ -360,8 +365,6 @@ export default function useJadwalRuangan() {
       kelas: "",
     });
 
-    // Reset filteredData ke scheduleData asli
-    setFilteredData(scheduleData);
     setIsFilterSet(false);
 
     // Tutup bottom sheet

@@ -1,8 +1,9 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { View, Text, StyleSheet, Alert, ActivityIndicator, ScrollView, TouchableOpacity } from "react-native";
+import { AppState, View, Text, StyleSheet, Alert, ActivityIndicator, ScrollView, TouchableOpacity } from "react-native";
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import BottomSheet, { BottomSheetView, BottomSheetBackdrop, BottomSheetScrollView } from "@gorhom/bottom-sheet";
 import { useRouter } from "expo-router";
+import { useIsFocused } from "@react-navigation/native";
 import api from "@/scripts/axiosConfig";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import NetInfo from "@react-native-community/netinfo";
@@ -16,6 +17,7 @@ import ErrorDisplay from "@/components/ErrorDisplay";
 
 export default function notifikasiScreen() {
   const router = useRouter();  
+  const isFocused = useIsFocused();
 
   const [userData, setUserData] = useState(null);
   const [notificationData, setNotificationData] = useState([]);    
@@ -114,16 +116,16 @@ export default function notifikasiScreen() {
  
   // Add the new polling useEffect here
   useEffect(() => {
-    if(!userData) return; // Only start polling if user is authenticated
+    if (!userData || !isFocused) return;
     
-    // Set up polling every 30 seconds
     const interval = setInterval(() => {
-      fetchNotificationData();
+      if (AppState.currentState === "active") {
+        fetchNotificationData();
+      }
     }, 30000);
 
-    // Cleanup on unmount
     return () => clearInterval(interval);
-  }, [userData, fetchNotificationData]);
+  }, [userData, isFocused, fetchNotificationData]);
   
   const handleRetry = () => {
     if(userData) {

@@ -1,9 +1,10 @@
-import { Alert } from 'react-native'
+import { Alert, AppState } from 'react-native'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import api from '@/scripts/axiosConfig';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useNavigation, router } from 'expo-router';
+import { useIsFocused } from '@react-navigation/native';
 import NetInfo from "@react-native-community/netinfo";
 import { API_ENDPOINTS } from '@/scripts/apiConfig';
 import { apiService, setAuthToken } from '@/scripts/apiService';
@@ -11,6 +12,7 @@ import { capitalizeEachWord, capitalizeFirstLetter } from '@/scripts/stringUtils
 
 export default function useTukarRuangan() {
     const navigation = useNavigation();
+    const isFocused = useIsFocused();
     const [userData, setUserData] = useState(null);
     const [tukarRuangData, setTukarRuangData] = useState([]);
     const [error, setError] = useState(null);
@@ -147,14 +149,16 @@ export default function useTukarRuangan() {
   }, [userData, fetchTukarRuangData]);
 
   useEffect(() => {
-    if(!userData) return;
+    if (!userData || !isFocused) return;
 
     const interval = setInterval(() => {
-      fetchTukarRuangData();
+      if (AppState.currentState === 'active') {
+        fetchTukarRuangData();
+      }
     }, 30000);
     
     return () => clearInterval(interval);
-  }, [userData, fetchTukarRuangData])
+  }, [userData, isFocused, fetchTukarRuangData])
   
   
   const handleRetry = () => {
