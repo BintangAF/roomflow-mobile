@@ -10,7 +10,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import ScheduleList from "@/components/ScheduleList";
 import { useCallback } from "react";
-import { Ionicons, MaterialCommunityIcons, AntDesign } from "@expo/vector-icons";
+import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import {
   BottomSheetModal,  

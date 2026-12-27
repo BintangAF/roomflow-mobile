@@ -4,24 +4,67 @@ import { FlashList } from '@shopify/flash-list';
 import { useRouter } from 'expo-router';
 import { capitalizeEachWord } from '@/scripts/stringUtils';
 
-const groupByDate = (data) => {
+interface Schedule {
+  id_jadwal_rutin?: number | string;
+  id_jadwal_khusus?: number | string;
+  id_booking?: number | string;
+  id_kelas?: number | string;
+  nama_ruangan?: string | null;
+  nama_ruangan_diminta?: string | null;
+  waktu_mulai_format_Hi: string;
+  waktu_selesai_format_Hi: string;
+  jenis_kegiatan: string;
+  nama_kelas?: string;
+  nama_guru: string;
+  tanggal: string;
+}
+
+type ScheduleListEntry =
+  | { type: 'date'; key: string; date: string }
+  | { type: 'schedule'; key: string; item: Schedule; isLastInDate: boolean };
+
+interface DetailCardProps {
+  item: Schedule;
+  onItemPress: (item: Schedule) => void;
+  isLastInDate: boolean;
+}
+
+interface ScheduleListProps {
+  scheduleData: Schedule[];
+  onRefresh: () => Promise<void>;
+}
+
+const getScheduleKey = (item: Schedule, index: number) => {
+  if (item.id_jadwal_rutin != null) return `rutin-${item.id_jadwal_rutin}`;
+  if (item.id_jadwal_khusus != null) return `khusus-${item.id_jadwal_khusus}`;
+  if (item.id_booking != null) return `booking-${item.id_booking}`;
+
+  return [
+    'schedule',
+    item.tanggal,
+    item.waktu_mulai_format_Hi,
+    item.waktu_selesai_format_Hi,
+    item.nama_guru,
+    item.nama_ruangan ?? item.nama_ruangan_diminta,
+    index,
+  ].join('-');
+};
+
+const sortByDate = (data: Schedule[]) => {
   const sortedData = [...data].sort((a, b) => 
     new Date(a.tanggal).getTime() - new Date(b.tanggal).getTime()
   );
-  
-  return sortedData.reduce((grouped, item) => {
-    const date = item.tanggal;
-    if (!grouped[date]) grouped[date] = [];
-    grouped[date].push(item);
-    return grouped;
-  }, {});
+  return sortedData;
 };
 
-const DetailCard = React.memo(({ item, onPress }) => {
+const DetailCard = React.memo(({ item, onItemPress, isLastInDate }: DetailCardProps) => {
   const nama_ruangan = item.nama_ruangan || item.nama_ruangan_diminta || null;
   
   return (
-    <TouchableOpacity style={styles.card} onPress={onPress}>
+    <TouchableOpacity
+      style={[styles.card, isLastInDate && styles.lastCard]}
+      onPress={() => onItemPress(item)}
+    >
       <View style={styles.cardHeader}>
         <Text style={styles.roomText}>{nama_ruangan}</Text>
         <Text style={styles.timeText}>
@@ -62,47 +105,48 @@ const DetailCard = React.memo(({ item, onPress }) => {
   );
 });
 
-const DateSection = React.memo(({ date, schedules, onItemPress }) => (
-  <View style={styles.scheduleContainer}>
-    <View style={styles.dateContainer}>
-      <Text style={styles.dateText}>
-        {new Date(date).toLocaleDateString('id-ID', {
-          weekday: 'long',
-          day: 'numeric',
-          month: 'long',
-          year: 'numeric',
-        })}
-      </Text>
-    </View>
-    <FlashList
-      data={schedules}
-      renderItem={({ item }) => (
-        <DetailCard 
-          item={item} 
-          onPress={() => onItemPress(item)}
-        />
-      )}
-      estimatedItemSize={150}
-      keyExtractor={(item) => 
-        item?.id_jadwal_rutin?.toString() || 
-        item?.id_jadwal_khusus?.toString() || 
-        item?.id_booking?.toString() || 
-        Math.random().toString()
-      }
-      scrollEnabled={false}
-    />
+const DateHeader = React.memo(({ date }: { date: string }) => (
+  <View style={styles.dateContainer}>
+    <Text style={styles.dateText}>
+      {new Date(date).toLocaleDateString('id-ID', {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+      })}
+    </Text>
   </View>
 ));
 
-export default function ScheduleList({ scheduleData, onRefresh }) {
+export default function ScheduleList({ scheduleData, onRefresh }: ScheduleListProps) {
   const router = useRouter();
   const [refreshing, setRefreshing] = useState(false);
   
-  const groupedData = useMemo(() => groupByDate(scheduleData), [scheduleData]);
-  const sortedDates = useMemo(() => 
-    Object.keys(groupedData).sort((a, b) => new Date(a) - new Date(b)), 
-    [groupedData]
-  );
+  const listData = useMemo(() => {
+    const sortedData = sortByDate(scheduleData);
+    const entries: ScheduleListEntry[] = [];
+    let previousDate: string | undefined;
+
+    sortedData.forEach((item, index) => {
+      if (item.tanggal !== previousDate) {
+        entries.push({
+          type: 'date',
+          key: `date-${item.tanggal}`,
+          date: item.tanggal,
+        });
+        previousDate = item.tanggal;
+      }
+
+      entries.push({
+        type: 'schedule',
+        key: getScheduleKey(item, index),
+        item,
+        isLastInDate: sortedData[index + 1]?.tanggal !== item.tanggal,
+      });
+    });
+
+    return entries;
+  }, [scheduleData]);
 
   const handleRefresh = useCallback(async () => {
     setRefreshing(true);
@@ -110,7 +154,7 @@ export default function ScheduleList({ scheduleData, onRefresh }) {
     setRefreshing(false);
   }, [onRefresh]);
 
-  const handleItemPress = useCallback((item) => {
+  const handleItemPress = useCallback((item: Schedule) => {
     let path = '/detailJadwal?';
     if (item.id_jadwal_rutin) {
       path += `id=${item.id_jadwal_rutin}&type=rutin`;
@@ -122,21 +166,28 @@ export default function ScheduleList({ scheduleData, onRefresh }) {
     router.push(path);
   }, [router]);
 
-  const renderDateSection = useCallback(({ item: date }) => (
-    <DateSection
-      date={date}
-      schedules={groupedData[date]}
-      onItemPress={handleItemPress}
-    />
-  ), [groupedData, handleItemPress]);
+  const renderListItem = useCallback(({ item }: { item: ScheduleListEntry }) => {
+    if (item.type === 'date') {
+      return <DateHeader date={item.date} />;
+    }
+
+    return (
+      <DetailCard
+        item={item.item}
+        onItemPress={handleItemPress}
+        isLastInDate={item.isLastInDate}
+      />
+    );
+  }, [handleItemPress]);
 
   return (
     <View style={styles.mainContainer}>
       <FlashList
-        data={sortedDates}
-        renderItem={renderDateSection}
-        estimatedItemSize={300}
-        keyExtractor={(date) => date}
+        data={listData}
+        renderItem={renderListItem}
+        getItemType={(item) => item.type}
+        estimatedItemSize={150}
+        keyExtractor={(entry) => entry.key}
         contentContainerStyle={styles.container}
         refreshControl={
           <RefreshControl refreshing={refreshing} onRefresh={handleRefresh} />
@@ -156,9 +207,6 @@ const styles = StyleSheet.create({
     paddingTop: 10,
     paddingHorizontal: 10,
     paddingBottom: 50,
-  },
-  scheduleContainer: {
-    marginBottom: 24,
   },
   dateContainer: {
     backgroundColor: '#f5f5f5',
@@ -184,6 +232,9 @@ const styles = StyleSheet.create({
     shadowRadius: 2,
     borderWidth: 1,
     borderColor: '#eee',
+  },
+  lastCard: {
+    marginBottom: 36,
   },
   cardHeader: {
     flexDirection: 'row',
@@ -231,18 +282,3 @@ const styles = StyleSheet.create({
     color: '#555',
   },
 });
-
-interface Schedule {
-  id_jadwal_rutin: number;
-  nama_ruangan: string;
-  waktu_mulai_format_Hi: string;
-  waktu_selesai_format_Hi: string;
-  detail_kegiatan: string | null;
-  nama_guru: string;
-  tanggal: string;
-}
-
-interface ScheduleListProps {
-  scheduleData: Schedule[];
-  onRefresh: () => Promise<void>;
-}

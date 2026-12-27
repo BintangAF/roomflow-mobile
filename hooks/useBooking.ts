@@ -1,9 +1,10 @@
-import { Alert } from 'react-native'
+import { Alert, AppState } from 'react-native'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import api from '@/scripts/axiosConfig';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useNavigation, router } from 'expo-router';
+import { useIsFocused } from '@react-navigation/native';
 import NetInfo from "@react-native-community/netinfo";
 import { API_ENDPOINTS } from '@/scripts/apiConfig';
 import { apiService, setAuthToken } from '@/scripts/apiService';
@@ -11,6 +12,7 @@ import { capitalizeEachWord, capitalizeFirstLetter } from '@/scripts/stringUtils
 
 export default function useBooking() {
   const navigation = useNavigation();
+  const isFocused = useIsFocused();
   const [userData, setUserData] = useState(null);
   const [bookingData, setBookingData] = useState([]);  
   const [error, setError] = useState(null);
@@ -210,17 +212,16 @@ export default function useBooking() {
 
   // Add the new polling useEffect here
   useEffect(() => {
-    if(!userData) return; // Only start polling if user is authenticated
+    if (!userData || !isFocused) return;
     
-    // Set up polling every 30 seconds
     const interval = setInterval(() => {
-      fetchBookingData();
-      fetchDropdownFilterData();
+      if (AppState.currentState === 'active') {
+        fetchBookingData();
+      }
     }, 30000);
 
-    // Cleanup on unmount
     return () => clearInterval(interval);
-  }, [userData, fetchBookingData, fetchDropdownFilterData]);
+  }, [userData, isFocused, fetchBookingData]);
 
   
   const handleRetry = () => {
