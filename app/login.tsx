@@ -64,62 +64,62 @@ export default function Index() {
       }
   
       // Cek koneksi internet
-      const state = await NetInfo.fetch();
-      if (!state.isConnected) {
-        setErrorType('connection');
-        setErrorMessage('Periksa koneksi internet Anda dan coba lagi.');
-        // setConnectionError(true);      
-        return;
-      }
+      // const state = await NetInfo.fetch();
+      // if (!state.isConnected) {
+      //   setErrorType('connection');
+      //   setErrorMessage('Periksa koneksi internet Anda dan coba lagi.');
+      //   // setConnectionError(true);      
+      //   return;
+      // }
       
       // FOR DEVELOPMENT
-      // const response = await api.post('login.php', {
-      //   username,
-      //   password
-      // });                   
+      const response = await api.post('login.php', {
+        username,
+        password
+      });                   
 
-      // const data = response.data;
+      const data = response.data;
 
-      // // Sinpan ke AsyncStorage
-      // await AsyncStorage.setItem('userData', JSON.stringify(data));                       
+      // Sinpan ke AsyncStorage
+      await AsyncStorage.setItem('userData', JSON.stringify(data));                       
       
-      // Alert.alert('Login Berhasil', 'Selamat Datang ' + data.username);
-      // router.replace('/guru/jadwalGuru');
+      Alert.alert('Login Berhasil', 'Selamat Datang ' + data.username);
+      router.replace('/guru/jadwalGuru');
       // END FOR DEVELOPMENT
 
       //   FOR PRODUCTION
-      const jsonData = {
-        username: username,
-        password: password,
-        form_name: "login"
-      };
+      // const jsonData = {
+      //   username: username,
+      //   password: password,
+      //   form_name: "login"
+      // };
   
-      const response = await apiService.post(API_ENDPOINTS.LOGIN, jsonData);
+      // const response = await apiService.post(API_ENDPOINTS.LOGIN, jsonData);
   
-      const data = await response; 
-      // console.log("Response API:", data);
+      // const data = await response; 
+      // // console.log("Response API:", data);
   
-      if (data.success) {
-        const userData = data.data.data_user; // Objek user ada di dalam `data.data`       
+      // if (data.success) {
+      //   const userData = data.data.data_user; // Objek user ada di dalam `data.data`       
 
-        if(userData.role === 'guru' || userData.role === 'siswa') {  
-           // Simpan token dan userData ke AsyncStorage
-          await AsyncStorage.setItem("userData", JSON.stringify(userData));
-          await AsyncStorage.setItem("token", data.data.token);
+      //   if(userData.role === 'guru' || userData.role === 'siswa') {  
+      //      // Simpan token dan userData ke AsyncStorage
+      //     await AsyncStorage.setItem("userData", JSON.stringify(userData));
+      //     await AsyncStorage.setItem("token", data.data.token);
                
-          Alert.alert(data.message, "Selamat Datang " + userData.username);
+      //     Alert.alert(data.message, "Selamat Datang " + userData.username);
           
-          if(userData.role === 'guru') {
-            router.replace("/guru/jadwalGuru");
-          } else{
-            router.replace("/siswa/jadwalSiswa");
-          }
-        } else {
-          Alert.alert('Login Gagal', "Pastikan anda login dengan akun guru atau siswa");
-        }          
-      } else {
-        Alert.alert("Login Gagal", data.message || "Terjadi kesalahan.");
-      }
+      //     if(userData.role === 'guru') {
+      //       router.replace("/guru/jadwalGuru");
+      //     } else{
+      //       router.replace("/siswa/jadwalSiswa");
+      //     }
+      //   } else {
+      //     Alert.alert('Login Gagal', "Pastikan anda login dengan akun guru atau siswa");
+      //   }          
+      // } else {
+      //   Alert.alert("Login Gagal", data.message || "Terjadi kesalahan.");
+      // }
       //  END FOR PRODUCTION
 
     } catch (error) {                

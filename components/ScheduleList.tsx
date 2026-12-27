@@ -25,7 +25,7 @@ const DetailCard = React.memo(({ item, onPress }) => {
       <View style={styles.cardHeader}>
         <Text style={styles.roomText}>{nama_ruangan}</Text>
         <Text style={styles.timeText}>
-          {`${item.waktu_mulai__format_Hi} - ${item.waktu_selesai__format_Hi}`}
+          {`${item.waktu_mulai_format_Hi} - ${item.waktu_selesai_format_Hi}`}
         </Text>
       </View>
       <View style={styles.cardBody}>
@@ -235,8 +235,8 @@ const styles = StyleSheet.create({
 interface Schedule {
   id_jadwal_rutin: number;
   nama_ruangan: string;
-  waktu_mulai__format_Hi: string;
-  waktu_selesai__format_Hi: string;
+  waktu_mulai_format_Hi: string;
+  waktu_selesai_format_Hi: string;
   detail_kegiatan: string | null;
   nama_guru: string;
   tanggal: string;

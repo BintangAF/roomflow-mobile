@@ -57,31 +57,31 @@ export default function notifikasiScreen() {
       setErrorType(null);
       setErrorMessage('');
 
-      const state = await NetInfo.fetch();
-      if (!state.isConnected) {
-        setErrorType('connection');
-        setErrorMessage('Periksa koneksi internet Anda dan coba lagi.');        
-        return;
-      }
+      // const state = await NetInfo.fetch();
+      // if (!state.isConnected) {
+      //   setErrorType('connection');
+      //   setErrorMessage('Periksa koneksi internet Anda dan coba lagi.');        
+      //   return;
+      // }
       
       // FOR DEVELOPMENT
-      // const response = await api.get(`get_notification.php?id_user=${userData.id_user}`);
-      // setNotificationData(response.data);        
+      const response = await api.get(`get_notification.php?id_user=${userData.id_user}`);
+      setNotificationData(response.data);        
 
       // FOR PRODUCTION
-      const response = await apiService.get(API_ENDPOINTS.NOTIFIKASI);
-      if(response.success) {
-        setNotificationData(response.data.modal_notifikasi);
+      // const response = await apiService.get(API_ENDPOINTS.NOTIFIKASI);
+    //   if(response.success) {
+    //     setNotificationData(response.data.modal_notifikasi);
 
-        if(response.data.modal_notifikasi.length === 0) {
-          setErrorType('noData');
-          setErrorMessage('Tidak ada notifikasi');
-        }
-      } else {
-        setErrorType('server');
-        setErrorMessage(response.message);
-        // console.error(response.message);
-      }
+    //     if(response.data.modal_notifikasi.length === 0) {
+    //       setErrorType('noData');
+    //       setErrorMessage('Tidak ada notifikasi');
+    //     }
+    //   } else {
+    //     setErrorType('server');
+    //     setErrorMessage(response.message);
+    //     // console.error(response.message);
+    //   }
     } catch (error) {
       if (!error.response) {
         // Tidak ada response = masalah koneksi

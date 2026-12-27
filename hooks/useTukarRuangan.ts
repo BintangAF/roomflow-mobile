@@ -87,32 +87,32 @@ export default function useTukarRuangan() {
       // setConnectionError(false);
 
       // Cek koneksi internet
-      const state = await NetInfo.fetch();
-      if (!state.isConnected) {
-        setErrorType('connection');
-        setErrorMessage('Periksa koneksi internet Anda dan coba lagi.');
-        // setConnectionError(true);      
-        return;
-      }
+      // const state = await NetInfo.fetch();
+      // if (!state.isConnected) {
+      //   setErrorType('connection');
+      //   setErrorMessage('Periksa koneksi internet Anda dan coba lagi.');
+      //   // setConnectionError(true);      
+      //   return;
+      // }
       
       // FOR DEVELOPMENT
-      // const response = await api.get(`get_tukar_ruangan.php?id_user=${userData.id_user}`);
-      // setTukarRuangData(response.data);
-      // setFilteredData(response.data);
+      const response = await api.get(`get_tukar_ruangan.php?id_user=${userData.id_user}`);
+      setTukarRuangData(response.data);
+      setFilteredData(response.data);
 
       // FOR PRODUCTION
-      const response = await apiService.get(API_ENDPOINTS.TUKAR_RUANGAN, userData.id_user);
-      if(response.success) {
-        setTukarRuangData(response.data.modal_tukar_ruangan);                  
+      // const response = await apiService.get(API_ENDPOINTS.TUKAR_RUANGAN, userData.id_user);
+      // if(response.success) {
+      //   setTukarRuangData(response.data.modal_tukar_ruangan);                  
 
-        if(response.data.modal_tukar_ruangan.length === 0) {
-          setErrorType('noData');
-          setErrorMessage('Data tukar ruangan tidak ditemukan');
-        }
-      } else {
-        setErrorType('server');
-        setErrorMessage(response.message);
-      }
+      //   if(response.data.modal_tukar_ruangan.length === 0) {
+      //     setErrorType('noData');
+      //     setErrorMessage('Data tukar ruangan tidak ditemukan');
+      //   }
+      // } else {
+      //   setErrorType('server');
+      //   setErrorMessage(response.message);
+      // }
 
     } catch (error) {
 
