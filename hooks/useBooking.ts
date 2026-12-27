@@ -103,33 +103,33 @@ export default function useBooking() {
       // setConnectionError(false);
 
       // Cek koneksi internet
-      const state = await NetInfo.fetch();
-      if (!state.isConnected) {
-        setErrorType('connection');
-        setErrorMessage('Periksa koneksi internet Anda dan coba lagi.');
-        // setConnectionError(true);      
-        return;
-      }
+      // const state = await NetInfo.fetch();
+      // if (!state.isConnected) {
+      //   setErrorType('connection');
+      //   setErrorMessage('Periksa koneksi internet Anda dan coba lagi.');
+      //   // setConnectionError(true);      
+      //   return;
+      // }
 
       // FOR DEVELOPMENT
-      // const response = await api.get(`get_booking.php?id_user=${userData.id_user}`);
-      // setBookingData(response.data);        
-      // setFilteredData(response.data);
+      const response = await api.get(`get_booking.php?id_user=${userData.id_user}`);
+      setBookingData(response.data);        
+      setFilteredData(response.data);
 
       // FOR PRODUCTION
-      const response = await apiService.get(API_ENDPOINTS.BOOKING, userData.id_user);
-      if(response.success) {
-        setBookingData(response.data.modal_booking);        
-        setFilteredData(response.data.modal_booking);        
+      // const response = await apiService.get(API_ENDPOINTS.BOOKING, userData.id_user);
+      // if(response.success) {
+      //   setBookingData(response.data.modal_booking);        
+      //   setFilteredData(response.data.modal_booking);        
 
-        if(response.data.modal_booking.length === 0) {
-          setErrorType('noData');
-          setErrorMessage('Data booking tidak ditemukan');
-        }
-      } else {
-        setErrorType('server');
-        setErrorMessage(response.message);
-      }
+      //   if(response.data.modal_booking.length === 0) {
+      //     setErrorType('noData');
+      //     setErrorMessage('Data booking tidak ditemukan');
+      //   }
+      // } else {
+      //   setErrorType('server');
+      //   setErrorMessage(response.message);
+      // }
     } catch (error) {      
 
       if (!error.response) {
@@ -157,43 +157,43 @@ export default function useBooking() {
   const fetchDropdownFilterData = useCallback(async () => {
     try {
       // Cek koneksi internet
-      const state = await NetInfo.fetch();
-      if (!state.isConnected) {
-        setErrorType('connection');
-        setErrorMessage('Periksa koneksi internet Anda dan coba lagi.');
-        // setConnectionError(true);      
-        return;
-      }
-      
-      // For DEVELOPMENT
-      // const response = await api.get(`get_ruangan.php`);
-      // if(response.data.error) {
-      //   Alert.alert('Error', response.data.error);          
-      // } else {
-      //   const ruanganData = response.data.map((item: any) => ({
-      //     label: item.nama_ruangan,
-      //     value: item.nama_ruangan,
-      //   }));                  
-        
-      //   setRuanganOptions(ruanganData);          
+      // const state = await NetInfo.fetch();
+      // if (!state.isConnected) {
+      //   setErrorType('connection');
+      //   setErrorMessage('Periksa koneksi internet Anda dan coba lagi.');
+      //   // setConnectionError(true);      
+      //   return;
       // }
       
-      // FOR PRODUCTION
-      const response = await apiService.get(API_ENDPOINTS.RUANGAN);
-      if(response.success) {        
-        const ruanganData = response.data.modal_ruangan.map((item: any) => ({
+      // For DEVELOPMENT
+      const response = await api.get(`get_ruangan.php`);
+      if(response.data.error) {
+        Alert.alert('Error', response.data.error);          
+      } else {
+        const ruanganData = response.data.map((item: any) => ({
           label: item.nama_ruangan,
           value: item.nama_ruangan,
-        }));                         
-
+        }));                  
+        
         setRuanganOptions(ruanganData);          
-        setErrorType(null);
-        setErrorMessage('');
-      } else {
-        setErrorType('server');
-        setErrorMessage('Gagal memuat data filter. Silakan coba lagi.');
-        return;
-      }  
+      }
+      
+      // FOR PRODUCTION
+      // const response = await apiService.get(API_ENDPOINTS.RUANGAN);
+      // if(response.success) {        
+      //   const ruanganData = response.data.modal_ruangan.map((item: any) => ({
+      //     label: item.nama_ruangan,
+      //     value: item.nama_ruangan,
+      //   }));                         
+
+      //   setRuanganOptions(ruanganData);          
+      //   setErrorType(null);
+      //   setErrorMessage('');
+      // } else {
+      //   setErrorType('server');
+      //   setErrorMessage('Gagal memuat data filter. Silakan coba lagi.');
+      //   return;
+      // }  
     } catch (error) {
       setErrorType('server');
       setErrorMessage('Terjadi kesalahan saat memuat data filter.');

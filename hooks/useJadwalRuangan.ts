@@ -108,36 +108,36 @@ export default function useJadwalRuangan() {
       // setConnectionError(false);
 
       // Cek koneksi internet
-      const state = await NetInfo.fetch();
-      if (!state.isConnected) {
-        setErrorType('connection');
-        setErrorMessage('Periksa koneksi internet Anda dan coba lagi.');
-        // setConnectionError(true);      
-        return;
-      }
+      // const state = await NetInfo.fetch();
+      // if (!state.isConnected) {
+      //   setErrorType('connection');
+      //   setErrorMessage('Periksa koneksi internet Anda dan coba lagi.');
+      //   // setConnectionError(true);      
+      //   return;
+      // }
 
       // FOR DEVELOPMENT
-      // const response = await api.get('get_schedule.php');      
-      // setScheduleData(response.data);        
-      // setFilteredData(response.data);        
+      const response = await api.get('get_schedule.php');      
+      setScheduleData(response.data);        
+      setFilteredData(response.data);        
       // END FOR DEVELOPMENT
     
       // FOR PRODUCTION
-      const response = await apiService.get(API_ENDPOINTS.JADWAL);
-      if(response.success) {
-        setScheduleData(response.data.modal_jadwal);        
-        setFilteredData(response.data.modal_jadwal);        
+      // const response = await apiService.get(API_ENDPOINTS.JADWAL);
+      // if(response.success) {
+      //   setScheduleData(response.data.modal_jadwal);        
+      //   setFilteredData(response.data.modal_jadwal);        
 
-        if(response.data.modal_jadwal.length === 0) {
-          setErrorType('noData');
-          setErrorMessage('Data jadwal ruangan tidak ditemukan');
-          // setError(response.message);
-        }
-      } else {
-        setErrorType('server');
-        setErrorMessage(response.message);
-        // setError(response.message);
-      }
+      //   if(response.data.modal_jadwal.length === 0) {
+      //     setErrorType('noData');
+      //     setErrorMessage('Data jadwal ruangan tidak ditemukan');
+      //     // setError(response.message);
+      //   }
+      // } else {
+      //   setErrorType('server');
+      //   setErrorMessage(response.message);
+      //   // setError(response.message);
+      // }
       // END FOR PRODUCTION
     } catch (error) {      
     
@@ -167,36 +167,36 @@ export default function useJadwalRuangan() {
   const fetchDropdownFilterData = useCallback(async () => {
     try {
        // Check network connection first
-       const networkState = await NetInfo.fetch();
-       if (!networkState.isConnected) {
-         setErrorType('connection');
-         setErrorMessage('Periksa koneksi internet Anda dan coba lagi.');
-         return;
-       }
+      //  const networkState = await NetInfo.fetch();
+      //  if (!networkState.isConnected) {
+      //    setErrorType('connection');
+      //    setErrorMessage('Periksa koneksi internet Anda dan coba lagi.');
+      //    return;
+      //  }
       
       const [ruanganResponse, kelasResponse] = await Promise.all([
           // FOR DEVELOPMENT
-          // api.get(`get_ruangan.php`),
-          // api.get('get_kelas.php'),
+          api.get('get_ruangan.php'),
+          api.get('get_kelas.php'),
 
           // FOR PRODUCTION
-          apiService.get(API_ENDPOINTS.RUANGAN),
-          apiService.get(API_ENDPOINTS.KELAS),
+          // apiService.get(API_ENDPOINTS.RUANGAN),
+          // apiService.get(API_ENDPOINTS.KELAS),
       ]);
   
       // Validate API responses
-      if (!ruanganResponse.success || !kelasResponse.success) {
-        setErrorType('server');
-        setErrorMessage('Gagal memuat data filter. Silakan coba lagi.');
-        return;
-      }
+      // if (!ruanganResponse.success || !kelasResponse.success) {
+      //   setErrorType('server');
+      //   setErrorMessage('Gagal memuat data filter. Silakan coba lagi.');
+      //   return;
+      // }
       
-      const ruanganData = ruanganResponse.data.modal_ruangan.map((item: any) => ({
+      const ruanganData = ruanganResponse.data.map((item: any) => ({
         label: item.nama_ruangan,
         value: item.nama_ruangan,
       }));
       
-      const kelasData = kelasResponse.data.modal_kelas.map((item: any) => ({
+      const kelasData = kelasResponse.data.map((item: any) => ({
         label: item.nama_kelas,
         value: item.nama_kelas,
       }));
@@ -227,7 +227,7 @@ export default function useJadwalRuangan() {
     const interval = setInterval(() => {
       fetchData();
       fetchDropdownFilterData();
-    }, 30000);
+    }, 300000);
 
     // Cleanup on unmount
     return () => clearInterval(interval);
@@ -267,12 +267,12 @@ export default function useJadwalRuangan() {
   
     // Filter berdasarkan waktu mulai
     if (filters.waktuMulai) {
-      filtered = filtered.filter((item) => item.waktu_mulai__format_Hi >= filters.waktuMulai);
+      filtered = filtered.filter((item) => item.waktu_mulai_format_Hi >= filters.waktuMulai);
     }
   
     // Filter berdasarkan waktu selesai
     if (filters.waktuSelesai) {
-      filtered = filtered.filter((item) => item.waktu_selesai__format_Hi <= filters.waktuSelesai);
+      filtered = filtered.filter((item) => item.waktu_selesai_format_Hi <= filters.waktuSelesai);
     }
   
     // Filter berdasarkan jenis kegiatan
