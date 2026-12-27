@@ -12,10 +12,14 @@ expo-env.d.ts
 # Native
 *.orig.*
 *.jks
+*.keystore
 *.p8
 *.p12
 *.key
 *.mobileprovision
+google-services.json
+GoogleService-Info.plist
+*service-account*.json
 
 # Metro
 .metro-health-check*
@@ -29,8 +33,10 @@ yarn-error.*
 .DS_Store
 *.pem
 
-# local env files
-.env*.local
+# local environment files
+.env
+.env.*
+!.env.example
 
 # typescript
 *.tsbuildinfo
@@ -38,4 +44,3 @@ yarn-error.*
 app-example
 
 .venv
-google-services.json
