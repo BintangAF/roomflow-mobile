@@ -294,8 +294,4 @@ const styles = StyleSheet.create({
     fontFamily: 'Quicksand-SemiBold',
     color: '#555',
   },
-<<<<<<< HEAD
 });
-=======
-});
->>>>>>> master
