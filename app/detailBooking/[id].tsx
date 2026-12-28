@@ -58,38 +58,39 @@ export default function DetailBooking () {
       setErrorMessage('');
       setLoading(true);      
       
-      const state = await NetInfo.fetch();
-      if (!state.isConnected) {
-        setErrorType('connection');
-        setErrorMessage('Periksa koneksi internet Anda dan coba lagi.');
-        // setConnectionError(true);      
-        return;
-      }
+      // const state = await NetInfo.fetch();
+      // if (!state.isConnected) {
+      //   setErrorType('connection');
+      //   setErrorMessage('Periksa koneksi internet Anda dan coba lagi.');
+      //   // setConnectionError(true);      
+      //   return;
+      // }
       
       // FOR DEVELOPMENT
-      // const response = await api.get(`get_booking_detail.php?id=${id}`);
+      const response = await api.get(`get_booking_detail.php?id=${id}`);
 
-      // if (response.data.error) {
-      //   Alert.alert('Error', response.data.error);
-      //   return;
-      // } else {
-      //   setBookingData(response.data);
-      // }        
+      if (response.data.error) {
+        Alert.alert('Error', response.data.error);
+        return;
+      } else {
+        setBookingData(response.data);
+      }        
 
       // FOR PRODUCTION
-      const response = await apiService.get(API_ENDPOINTS.BOOKING_DETAIL, id);
-      if(response.success) {
-        setBookingData(response.data.data_booking);                
+      // const response = await apiService.get(API_ENDPOINTS.BOOKING_DETAIL, id);
+      // if(response.success) {
+      //   setBookingData(response.data.data_booking);                
 
-        if(response.data.data_booking.length === 0) {
-          setErrorType('noData');
-          setErrorMessage('Data tidak ditemukan');         
-        }
-      } else {        
-        setErrorType('server');
-        setErrorMessage(response.message);
-        // console.error(response.message);
-      }
+      //   if(response.data.data_booking.length === 0) {
+      //     setErrorType('noData');
+      //     setErrorMessage('Data tidak ditemukan');         
+      //   }
+      // } else {        
+      //   setErrorType('server');
+      //   setErrorMessage(response.message);
+      //   // console.error(response.message);
+      // }
+      // END PRODUCTION
       
     } catch (error) {
       if (!error.response) {
@@ -144,31 +145,33 @@ export default function DetailBooking () {
       setErrorMessage('');
       setLoadingSubmit(true);
 
-      const state = await NetInfo.fetch();
-      if (!state.isConnected) {
-        setErrorType('connection');
-        setErrorMessage('Periksa koneksi internet Anda dan coba lagi.');
-        // setConnectionError(true);      
-        return;
-      }
-      
-      // For Development
-      // const response = await api.post(`delete_booking.php?id=${id}`, { id });
-      // if (response.data.success) {
-      //   Alert.alert('Berhasil', 'Booking berhasil dihapus');
-      //   router.replace('/guru/booking');
-      // } else {
-      //   Alert.alert('Gagal', response.data.error || 'Gagal menghapus booking');
+      // const state = await NetInfo.fetch();
+      // if (!state.isConnected) {
+      //   setErrorType('connection');
+      //   setErrorMessage('Periksa koneksi internet Anda dan coba lagi.');
+      //   // setConnectionError(true);      
+      //   return;
       // }
       
-      // For Production
-      const response = await apiService.postWithToken(API_ENDPOINTS.BOOKING_CANCEL, {}, id);
-      if (response.success) {
-        Alert.alert('Berhasil', response.message);
+      // For Development
+      const response = await api.post(`delete_booking.php?id=${id}`, { id });
+      if (response.data.success) {
+        Alert.alert('Berhasil', 'Booking berhasil dihapus');
         router.replace('/guru/booking');
       } else {
-        Alert.alert('Gagal', response.message || 'Gagal membatalkan booking');
+        Alert.alert('Gagal', response.data.error || 'Gagal menghapus booking');
       }
+      // END Development
+      
+      // For Production
+      // const response = await apiService.postWithToken(API_ENDPOINTS.BOOKING_CANCEL, {}, id);
+      // if (response.success) {
+      //   Alert.alert('Berhasil', response.message);
+      //   router.replace('/guru/booking');
+      // } else {
+      //   Alert.alert('Gagal', response.message || 'Gagal membatalkan booking');
+      // }
+      // END PRODUCTION
 
     } catch (error) {
       Alert.alert('Gagal', 'Terjadi kesalahan saat membatalkan booking');
@@ -199,8 +202,6 @@ export default function DetailBooking () {
   });
   const jenisKegiatan = capitalizeEachWord(bookingData?.jenis_kegiatan) || '-'; 
   const status = capitalizeFirstLetter(bookingData?.status) || '-'; 
-
-  const nama_kelas = bookingData.id_kelas ? bookingData.tingkat_kelas.toUpperCase().concat(' ', bookingData.nama_singkat).concat(' ', bookingData.sub_kelas) : '-';    
   
   return (
     <SafeAreaView style={styles.container}>
@@ -225,7 +226,7 @@ export default function DetailBooking () {
           <View style={styles.contentContainerFlex}>          
             {/* <Text style={styles.roomName}>{bookingData?.ruangan || '-'}</Text> */}
             <Text style={styles.label}>Ruangan</Text>  
-            <Text style={styles.text}>{bookingData?.nama_ruangan_diminta || '-'}</Text>  
+            <Text style={styles.text}>{bookingData?.nama_ruangan || '-'}</Text>  
           </View>
           <View style={styles.contentContainerFlex}>
             <Text style={styles.label}>Tanggal</Text>
@@ -251,10 +252,10 @@ export default function DetailBooking () {
             <Text style={styles.text}>{jenisKegiatan}</Text>
           </View>
 
-          {bookingData.id_kelas && (          
+          {bookingData.nama_kelas && (          
             <View style={styles.contentContainerFlex}>
               <Text style={styles.label}>Kelas</Text>
-              <Text style={styles.text}>{nama_kelas}</Text>
+              <Text style={styles.text}>{bookingData?.nama_kelas || '-'}</Text>
             </View>        
           )}
             
@@ -263,10 +264,6 @@ export default function DetailBooking () {
             <Text style={styles.text}>{bookingData?.detail_kegiatan || '-'}</Text>
           </View>
 
-          <View style={[styles.contentContainer, {borderBottomWidth: 0,}]}>
-            <Text style={styles.label}>Alasan Permintaan dibuat</Text>
-            <Text style={styles.text}>{bookingData?.alasan_request || '-'}</Text>
-          </View>
         </View>              
       </ScrollView>
 

@@ -186,7 +186,7 @@ export default function TambahTukarRuangan() {
       : null, 
       id_ruangan: selectedRuangan,
       alasan_request: alasan.trim(),        
-      // id_user: userData.id_user ?? null,
+      id_user: userData.id_user ?? null,
     }
 
     // console.log(formData);      
@@ -205,7 +205,7 @@ export default function TambahTukarRuangan() {
       // }
       
       // For Development
-      const response = await api.post('add_tukar_ruangan.php', tukarRuangData);
+      const response = await api.post('add_tukar_ruangan.php', formData);
       if (response.data.success) {
         Alert.alert('Berhasil', response.data.success);
         router.replace('/guru/tukarRuangan');

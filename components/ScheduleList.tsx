@@ -5,10 +5,7 @@ import { useRouter } from 'expo-router';
 import { capitalizeEachWord } from '@/scripts/stringUtils';
 
 interface Schedule {
-<<<<<<< HEAD
   id_jadwal: number | string;
-=======
->>>>>>> master
   id_jadwal_rutin?: number | string;
   id_jadwal_khusus?: number | string;
   id_booking?: number | string;
@@ -39,10 +36,7 @@ interface ScheduleListProps {
 }
 
 const getScheduleKey = (item: Schedule, index: number) => {
-<<<<<<< HEAD
   if (item.id_jadwal != null) return `jadwal-${item.id_jadwal}`;
-=======
->>>>>>> master
   if (item.id_jadwal_rutin != null) return `rutin-${item.id_jadwal_rutin}`;
   if (item.id_jadwal_khusus != null) return `khusus-${item.id_jadwal_khusus}`;
   if (item.id_booking != null) return `booking-${item.id_booking}`;

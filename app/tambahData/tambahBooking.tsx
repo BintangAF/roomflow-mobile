@@ -29,7 +29,6 @@ export default function tambahBooking() {
   const [selectedRuangan, setSelectedRuangan] = useState(null);
   const [selectedJenisKegiatan, setSelectedJenisKegiatan] = useState(null);
   const [detailKegiatan, setDetailKegiatan] = useState('');
-  const [alasanRequest, setAlasanRequest] = useState('');
   const [selectedKelas, setSelectedKelas] = useState(null);
   const [tanggal, setTanggal] = useState<Date | null>(null);
   const [waktuMulai, setWaktuMulai] = useState<Date | null>(null);
@@ -159,7 +158,7 @@ export default function tambahBooking() {
   
   const handleSubmit = async () => {    
     if(!selectedRuangan || !selectedJenisKegiatan || !detailKegiatan || 
-        !tanggal || !waktuMulai || !waktuSelesai || !alasanRequest ||
+        !tanggal || !waktuMulai || !waktuSelesai || 
         (selectedJenisKegiatan === 'belajar mengajar' && !selectedKelas) || 
         (selectedJenisKegiatan === 'ujian' && !selectedKelas)) {
       Alert.alert('Gagal', 'Harap lengkapi semua data yang diperlukan');
@@ -184,12 +183,7 @@ export default function tambahBooking() {
   if (detailKegiatan.trim().length < 10) {
     Alert.alert('Validasi Gagal', 'Detail kegiatan minimal 10 karakter');
     return;
-  }
-
-  if (alasanRequest.trim().length < 10) {
-    Alert.alert('Validasi Gagal', 'Alasan request minimal 10 karakter');
-    return;
-  }
+  } 
     
     const formData = {
       form_name: 'tambah_booking',
@@ -204,10 +198,10 @@ export default function tambahBooking() {
           .split('T')[0] 
         : null,      
       detail_kegiatan: detailKegiatan.trim(),
-      alasan_request: alasanRequest.trim(),
       id_user: userData.id_user ?? null,
     }        
 
+    // for debugging
     // console.log(formData);    
     
     try {      
@@ -448,22 +442,7 @@ export default function tambahBooking() {
             multiline={true}
             numberOfLines={4}
             placeholder='Isi Detail Kegiatan' />        
-        </View>
-
-        {/* Isi Alasan Request */}
-        <View style={[styles.button, {alignItems: 'stretch'}]}>
-          <View style={styles.buttonContent}>
-            <Feather style={styles.icon} name="clipboard" size={25} color="black" />
-            <Text style={styles.placeholderStyle}>Alasan Permintaan Dibuat</Text>
-          </View>
-          <TextInput 
-            style={styles.textarea} 
-            value={alasanRequest}
-            onChangeText={setAlasanRequest}
-            multiline={true}
-            numberOfLines={4}
-            placeholder='Isi alasan permintaan dibuat' />        
-        </View>
+        </View>        
         
       </ScrollView>
 
