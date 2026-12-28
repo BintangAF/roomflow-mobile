@@ -91,16 +91,6 @@ export default function ProfileScreen () {
         <View style={styles.contentHeader}>
           <Text style={styles.contentHeaderText}>Informasi Personal</Text>
         </View>
-        
-        <View style={styles.sectionContent}>
-          <View style={styles.iconContainer}>
-            <FontAwesome6 name="user" size={30} color="black" />
-          </View>
-          <View style={styles.textContainer}>
-            <Text style={styles.label}>Nama Pengguna</Text>
-            <Text style={styles.value}>{userData?.nama}</Text>
-          </View>
-        </View>
 
         <View style={styles.sectionContent}>
           <View style={styles.iconContainer}>

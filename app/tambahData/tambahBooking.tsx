@@ -29,7 +29,6 @@ export default function tambahBooking() {
   const [selectedRuangan, setSelectedRuangan] = useState(null);
   const [selectedJenisKegiatan, setSelectedJenisKegiatan] = useState(null);
   const [detailKegiatan, setDetailKegiatan] = useState('');
-  const [alasanRequest, setAlasanRequest] = useState('');
   const [selectedKelas, setSelectedKelas] = useState(null);
   const [tanggal, setTanggal] = useState<Date | null>(null);
   const [waktuMulai, setWaktuMulai] = useState<Date | null>(null);
@@ -75,45 +74,46 @@ export default function tambahBooking() {
       // setLoading(true);
       // setConnectionError(false);
 
-      const state = await NetInfo.fetch();
-      if (!state.isConnected) {
-        setErrorType('connection');
-        setErrorMessage('Periksa koneksi internet Anda dan coba lagi.');
-        // setConnectionError(true);      
-        return;
-      }
-      
-      // For Development
-      // const response = await api.get('get_dropdown_d_booking.php');
-      // if (response.data) {
-      //   setRuanganOptions(response.data.ruangan);          
-      //   setKelasOptions(response.data.kelas);
+      // const state = await NetInfo.fetch();
+      // if (!state.isConnected) {
+      //   setErrorType('connection');
+      //   setErrorMessage('Periksa koneksi internet Anda dan coba lagi.');
+      //   // setConnectionError(true);      
+      //   return;
       // }
       
-      // For Production
-      const [ruanganResponse, kelasResponse] = await Promise.all([               
-          apiService.get(API_ENDPOINTS.RUANGAN),
-          apiService.get(API_ENDPOINTS.KELAS),
-      ]);
-  
-      if(!ruanganResponse.data || !kelasResponse.data) {
-        setErrorType('server');
-        setErrorMessage('Terjadi kesalahan saat mengambil data dropdown.');
-        return;
+      // For Development
+      const response = await api.get('get_dropdown_d_booking.php');
+      if (response.data) {
+        setRuanganOptions(response.data.ruangan);          
+        setKelasOptions(response.data.kelas);
       }
       
-      const ruanganData = ruanganResponse.data.modal_ruangan.map((item: any) => ({
-        label: item.nama_ruangan,
-        value: item.id_ruangan,
-      }));
-      
-      const kelasData = kelasResponse.data.modal_kelas.map((item: any) => ({
-        label: item.nama_kelas,
-        value: item.id_kelas,
-      }));
+      // For Production
+      // const [ruanganResponse, kelasResponse] = await Promise.all([               
+      //     apiService.get(API_ENDPOINTS.RUANGAN),
+      //     apiService.get(API_ENDPOINTS.KELAS),
+      // ]);
   
-      setRuanganOptions(ruanganData);
-      setKelasOptions(kelasData);              
+      // if(!ruanganResponse.data || !kelasResponse.data) {
+      //   setErrorType('server');
+      //   setErrorMessage('Terjadi kesalahan saat mengambil data dropdown.');
+      //   return;
+      // }
+      
+      // const ruanganData = ruanganResponse.data.modal_ruangan.map((item: any) => ({
+      //   label: item.nama_ruangan,
+      //   value: item.id_ruangan,
+      // }));
+      
+      // const kelasData = kelasResponse.data.modal_kelas.map((item: any) => ({
+      //   label: item.nama_kelas,
+      //   value: item.id_kelas,
+      // }));
+  
+      // setRuanganOptions(ruanganData);
+      // setKelasOptions(kelasData);              
+      // END PRODUCTION
             
     } catch (error) {
      if (!error.response) {
@@ -158,7 +158,7 @@ export default function tambahBooking() {
   
   const handleSubmit = async () => {    
     if(!selectedRuangan || !selectedJenisKegiatan || !detailKegiatan || 
-        !tanggal || !waktuMulai || !waktuSelesai || !alasanRequest ||
+        !tanggal || !waktuMulai || !waktuSelesai || 
         (selectedJenisKegiatan === 'belajar mengajar' && !selectedKelas) || 
         (selectedJenisKegiatan === 'ujian' && !selectedKelas)) {
       Alert.alert('Gagal', 'Harap lengkapi semua data yang diperlukan');
@@ -183,15 +183,10 @@ export default function tambahBooking() {
   if (detailKegiatan.trim().length < 10) {
     Alert.alert('Validasi Gagal', 'Detail kegiatan minimal 10 karakter');
     return;
-  }
-
-  if (alasanRequest.trim().length < 10) {
-    Alert.alert('Validasi Gagal', 'Alasan request minimal 10 karakter');
-    return;
-  }
+  } 
     
     const formData = {
-      form_name: 'tambah__booking',
+      form_name: 'tambah_booking',
       jenis_kegiatan: selectedJenisKegiatan,
       id_kelas: selectedJenisKegiatan === 'belajar mengajar' || selectedJenisKegiatan === 'ujian' || selectedJenisKegiatan === 'workshop' ? selectedKelas : null,
       id_ruangan: selectedRuangan,
@@ -203,10 +198,10 @@ export default function tambahBooking() {
           .split('T')[0] 
         : null,      
       detail_kegiatan: detailKegiatan.trim(),
-      alasan_request: alasanRequest.trim(),
-      // id_user: userData.id_user ?? null,
+      id_user: userData.id_user ?? null,
     }        
 
+    // for debugging
     // console.log(formData);    
     
     try {      
@@ -214,33 +209,34 @@ export default function tambahBooking() {
       setErrorMessage('');
       setLoadingSubmit(true);
 
-      const state = await NetInfo.fetch();
-      if (!state.isConnected) {
-        setErrorType('connection');
-        setErrorMessage('Periksa koneksi internet Anda dan coba lagi.');
-        // setConnectionError(true);      
-        return;
-      }
+      // const state = await NetInfo.fetch();
+      // if (!state.isConnected) {
+      //   setErrorType('connection');
+      //   setErrorMessage('Periksa koneksi internet Anda dan coba lagi.');
+      //   // setConnectionError(true);      
+      //   return;
+      // }
             
       // For Development
-      // const response = await api.post('add_booking.php', bookingData);
-      // if (response.data.success) {
-      //   Alert.alert('Berhasil', response.data.success);
-      //   router.replace('/guru/booking');
-      // } else {
-      //   Alert.alert('Gagal', response.data.error || 'Gagal mengirim data');
-      // }
-
-      // For Production
-      const response = await apiService.postWithToken(API_ENDPOINTS.BOOKING_ADD, formData);      
-      if (response.success) {
-        Alert.alert('Berhasil', response.message);
+      const response = await api.post('add_booking.php', formData);
+      if (response.data.success) {
+        Alert.alert('Berhasil', response.data.success);
         router.replace('/guru/booking');
       } else {
-        Alert.alert('Gagal', response.message || 'Gagal mengirim data');
+        Alert.alert('Gagal', response.data.error || 'Gagal mengirim data');
       }
+
+      // For Production
+      // const response = await apiService.postWithToken(API_ENDPOINTS.BOOKING_ADD, formData);      
+      // if (response.success) {
+      //   Alert.alert('Berhasil', response.message);
+      //   router.replace('/guru/booking');
+      // } else {
+      //   Alert.alert('Gagal', response.message || 'Gagal mengirim data');
+      // }
     } catch (error) {
-      Alert.alert('Gagal', 'Terjadi kesalahan saat mengirim data');
+      // Alert.alert('Gagal', 'Terjadi kesalahan saat mengirim data');
+      Alert.alert('Gagal', error.message);
     } finally {
       setLoadingSubmit(false);
     }
@@ -446,22 +442,7 @@ export default function tambahBooking() {
             multiline={true}
             numberOfLines={4}
             placeholder='Isi Detail Kegiatan' />        
-        </View>
-
-        {/* Isi Alasan Request */}
-        <View style={[styles.button, {alignItems: 'stretch'}]}>
-          <View style={styles.buttonContent}>
-            <Feather style={styles.icon} name="clipboard" size={25} color="black" />
-            <Text style={styles.placeholderStyle}>Alasan Permintaan Dibuat</Text>
-          </View>
-          <TextInput 
-            style={styles.textarea} 
-            value={alasanRequest}
-            onChangeText={setAlasanRequest}
-            multiline={true}
-            numberOfLines={4}
-            placeholder='Isi alasan permintaan dibuat' />        
-        </View>
+        </View>        
         
       </ScrollView>
 

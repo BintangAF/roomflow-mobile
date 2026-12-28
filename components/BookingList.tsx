@@ -38,7 +38,7 @@ const BookingCard = React.memo(({ item, onPress }) => {
         <View style={styles.infoContainer}>
           <Text style={styles.labelText}>Waktu: </Text>
           <Text style={styles.infoText}>
-            {item.waktu_mulai__format_Hi || '-'} - {item.waktu_selesai__format_Hi || '-'}
+            {item.waktu_mulai || '-'} - {item.waktu_selesai || '-'}
           </Text>
         </View>
         {!item.id_kelas ? (
