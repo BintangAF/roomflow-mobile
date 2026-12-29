@@ -45,11 +45,11 @@ const TukarRuangCard = React.memo(({ item, onPress }) => {
         </View>
         <View style={styles.infoContainer}>
           <Text style={styles.labelText}>Awal: </Text>
-          <Text style={styles.infoText}>{item.nama_ruangan_pengganti || '-'}</Text>
+          <Text style={styles.infoText}>{item.ruangan_awal || '-'}</Text>
         </View>
         <View style={styles.infoContainer}>
           <Text style={styles.labelText}>Pindah ke: </Text>
-          <Text style={styles.infoText}>{item.nama_ruangan_diminta || '-'}</Text>
+          <Text style={styles.infoText}>{item.ruangan_baru || '-'}</Text>
         </View>
         <View style={styles.endInfoContainer}>
           <View style={styles.infoContainer}>

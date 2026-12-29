@@ -87,6 +87,7 @@ export default function TambahTukarRuangan() {
             year: 'numeric'
           }) : jadwal.hari}, ${jadwal.waktu_mulai} - ${jadwal.waktu_selesai} ${jadwal.kelas ? `| ${jadwal.kelas}` : ''} | ${jadwal.detail_kegiatan}`,
           value: jadwal.id_jadwal,
+          hari: jadwal.hari
         }));
 
         const ruanganData = response.data.ruangan.map((ruangan: any) => ({
@@ -177,8 +178,7 @@ export default function TambahTukarRuangan() {
     }
     
     const formData = {
-      form_name: 'tambah__tukar_ruangan',
-      id_jadwal_rutin: selectedJadwal,
+      id_jadwal: selectedJadwal,
       tanggal: tanggal ? 
       new Date(tanggal.getTime() - (tanggal.getTimezoneOffset() * 60000))
         .toISOString()
@@ -222,26 +222,17 @@ export default function TambahTukarRuangan() {
       //   Alert.alert('Gagal', response.message || 'Gagal mengirim data');
       // }
     } catch (error) {        
-      Alert.alert('Gagal', 'Terjadi kesalahan saat mengirim data');
+      // Alert.alert('Gagal', 'Terjadi kesalahan saat mengirim data');
+      Alert.alert('Gagal', error.message);
     } finally {
       setLoadingSubmit(false);
     }    
   };
 
   // Modify the jadwal onChange handler to extract the day
-  const handleJadwalChange = async (item: any) => {
+  const handleJadwalChange = async (item: any) => {    
     setSelectedJadwal(item.value);
-    
-    try {
-      const response = await apiService.get(API_ENDPOINTS.JADWAL_RUTIN_DETAIL, item.value);
-      // console.log(response.data.data_jadwal_rutin.hari);
-      
-      if (response.success && response.data.data_jadwal_rutin) {
-        setSelectedHari(response.data.data_jadwal_rutin.hari);
-      }
-    } catch (error) {
-      console.error('Error fetching jadwal details:', error);
-    }
+    setSelectedHari(item.hari);    
   };
 
   // Add date validation function
