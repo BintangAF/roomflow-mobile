@@ -63,37 +63,39 @@ export default function DetailTukarRuang () {
       setErrorType(null);
       setErrorMessage('');
 
-      const state = await NetInfo.fetch();
-      if (!state.isConnected) {
-        setErrorType('connection');
-        setErrorMessage('Periksa koneksi internet Anda dan coba lagi.');
-        // setConnectionError(true);      
-        return;
-      }
+      // const state = await NetInfo.fetch();
+      // if (!state.isConnected) {
+      //   setErrorType('connection');
+      //   setErrorMessage('Periksa koneksi internet Anda dan coba lagi.');
+      //   // setConnectionError(true);      
+      //   return;
+      // }
       
       // for Developmetnt
-      // const response = await api.get(`get_tukar_ruangan_detail.php?id=${id}`);
-      // if (response.data.error) {
-      //   Alert.alert('Error', response.data.error);
-      //   return;
-      // } else {
-      //   setTukarRuangData(response.data);
-      // }        
+      const response = await api.get(`get_tukar_ruangan_detail.php?id=${id}`);
+      if (response.data.error) {
+        Alert.alert('Error', response.data.error);
+        return;
+      } else {
+        setTukarRuangData(response.data);
+      }        
+      // end Development
       
       // for Production
-      const response = await apiService.get(API_ENDPOINTS.TUKAR_RUANGAN_DETAIL, id);
-      if(response.success) {
-        setTukarRuangData(response.data.data_tukar_ruangan);
+      // const response = await apiService.get(API_ENDPOINTS.TUKAR_RUANGAN_DETAIL, id);
+      // if(response.success) {
+      //   setTukarRuangData(response.data.data_tukar_ruangan);
 
-        if(response.data.data_tukar_ruangan.length === 0) {
-          setErrorType('noData');
-          setErrorMessage('Data tidak ditemukan');
-        }
-      } else {
-        setErrorType('server');
-        setErrorMessage(response.message);
-        // console.error(response.message);
-      }
+      //   if(response.data.data_tukar_ruangan.length === 0) {
+      //     setErrorType('noData');
+      //     setErrorMessage('Data tidak ditemukan');
+      //   }
+      // } else {
+      //   setErrorType('server');
+      //   setErrorMessage(response.message);
+      //   // console.error(response.message);
+      // }
+      // end Production
       
     } catch (error) {
       if (!error.response) {
@@ -143,31 +145,33 @@ export default function DetailTukarRuang () {
       setErrorMessage('');
       setLoadingSubmit(true);
 
-      const state = await NetInfo.fetch();
-      if (!state.isConnected) {
-        setErrorType('connection');
-        setErrorMessage('Periksa koneksi internet Anda dan coba lagi.');
-        // setConnectionError(true);      
-        return;
-      }
+      // const state = await NetInfo.fetch();
+      // if (!state.isConnected) {
+      //   setErrorType('connection');
+      //   setErrorMessage('Periksa koneksi internet Anda dan coba lagi.');
+      //   // setConnectionError(true);      
+      //   return;
+      // }
       
       // for Development
-      // const response = await api.post(`delete_tukar_ruangan.php?id=${id}`, { id });
-      // if (response.data.success) {
-      //   Alert.alert('Berhasil', response.data.success);
-      //   router.replace('/guru/tukarRuangan');
-      // } else {
-      //   Alert.alert('Gagal', response.data.error || 'Gagal menghapus permintaan tukar ruangan');
-      // }
-
-      // for Production
-      const response = await apiService.postWithToken(API_ENDPOINTS.TUKAR_RUANGAN_CANCEL, {}, id);
-      if(response.success) {
-        Alert.alert('Berhasil', response.message);
+      const response = await api.post(`delete_tukar_ruangan.php?id=${id}`, { id });
+      if (response.data.success) {
+        Alert.alert('Berhasil', response.data.success);
         router.replace('/guru/tukarRuangan');
       } else {
-        Alert.alert('Gagal', response.message);
+        Alert.alert('Gagal', response.data.error || 'Gagal menghapus permintaan tukar ruangan');
       }
+      // End Development
+
+      // for Production
+      // const response = await apiService.postWithToken(API_ENDPOINTS.TUKAR_RUANGAN_CANCEL, {}, id);
+      // if(response.success) {
+      //   Alert.alert('Berhasil', response.message);
+      //   router.replace('/guru/tukarRuangan');
+      // } else {
+      //   Alert.alert('Gagal', response.message);
+      // }
+      // end Production
     } catch (error) {
       Alert.alert('Gagal', 'Terjadi kesalahan saat membatalkan permintaan tukar ruangan');
     } finally {
@@ -225,11 +229,11 @@ export default function DetailTukarRuang () {
         <View style={styles.sectionContainer}>
           <View style={styles.contentContainerFlex}>          
             <Text style={styles.label}>Ruangan Awal</Text>  
-            <Text style={styles.text}>{tukarRuangData?.nama_ruangan_pengganti || '-'}</Text>          
+            <Text style={styles.text}>{tukarRuangData?.nama_ruangan_awal || '-'}</Text>          
           </View>          
           <View style={styles.contentContainerFlex}>          
             <Text style={styles.label}>Pindah ke Ruangan</Text>  
-            <Text style={styles.text}>{tukarRuangData?.nama_ruangan_diminta || '-'}</Text>            
+            <Text style={styles.text}>{tukarRuangData?.nama_ruangan_baru || '-'}</Text>            
           </View>          
           <View style={styles.contentContainer}>
             <Text style={styles.label}>Ruangan di Tukar pada</Text>
@@ -237,7 +241,7 @@ export default function DetailTukarRuang () {
           </View>
           <View style={[styles.contentContainer, {borderBottomWidth: 0,}]}>
             <Text style={styles.label}>Alasan Tukar</Text>
-            <Text style={styles.text}>{tukarRuangData?.alasan_request || '-'}</Text>
+            <Text style={styles.text}>{tukarRuangData?.alasan || '-'}</Text>
           </View>
         </View>        
         
@@ -247,7 +251,7 @@ export default function DetailTukarRuang () {
           </View>
           <View style={styles.contentContainerFlex}>          
             <Text style={styles.label}>Ruangan</Text>  
-            <Text style={styles.text}>{tukarRuangData?.nama_ruangan_pengganti || '-'}</Text>          
+            <Text style={styles.text}>{tukarRuangData?.nama_ruangan_awal || '-'}</Text>          
           </View>          
           <View style={styles.contentContainerFlex}>
             <Text style={styles.label}>Hari</Text>
