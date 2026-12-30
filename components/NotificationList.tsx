@@ -11,7 +11,7 @@ const NotificationCard = React.memo(({ item }) => {
     ditolak: { name: 'close-circle', color: '#C62828' },
   }), []);
 
-  const iconConfig = getIcon[item.jenis] || getIcon.umum;
+  const iconConfig = getIcon[item.tipe] || getIcon.umum;
   
   const formattedDate = useMemo(() => 
     new Date(item.created_at).toLocaleDateString('id-ID', {
@@ -43,13 +43,13 @@ const NotificationCard = React.memo(({ item }) => {
           <Ionicons size={25} color="white" name={iconConfig.name} />
         </View>
         <View style={styles.textContent}>
-          <Text style={styles.title}>{item.judul_notifikasi}</Text>
+          <Text style={styles.title}>{item.judul}</Text>
           <ViewMoreText
             numberOfLines={1}
             renderViewMore={renderViewMore}
             renderViewLess={renderViewLess}
           >
-            <Text style={styles.message}>{item.pesan_notifikasi}</Text>
+            <Text style={styles.message}>{item.pesan}</Text>
           </ViewMoreText>
           <Text style={styles.history}>{formattedDate}</Text>
         </View>
